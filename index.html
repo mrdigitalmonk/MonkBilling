@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MonkBills — GST Invoice Generator | By RiTik Jha</title>
+<meta name="description" content="MonkBills by RiTik Jha — free GST invoice & bill generator for Indian shops. UPI QR, PDF download, WhatsApp share. Works offline.">
+<meta name="theme-color" content="#05040A">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="app.js" defer></script>
+</head><body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<header class="top">
+  <div class="brand"><img src="assets/icon.svg" alt=""><div><h1>Monk<span>Bills</span></h1><p>By RiTik Jha · Digital Monk</p></div></div>
+  <div class="top-actions"><button id="installBtn" class="ghost" hidden>⬇ Install App</button><a class="ghost" href="https://digital-monk-six.vercel.app" target="_blank" rel="noopener">Digital Monk ↗</a></div>
+</header>
+<main>
+<section class="hero"><h2>Bill banao. <em>Seconds mein.</em></h2><p>GST invoice · UPI QR · PDF · WhatsApp — bilkul free, offline bhi chalta hai. Data tumhare phone mein hi rehta hai.</p></section>
+<div class="grid">
+<section class="panel form-panel">
+  <h3>🏪 Shop Details</h3>
+  <label>Shop name<input id="shopName" placeholder="e.g. Sharma General Store"></label>
+  <div class="row"><label>Phone<input id="shopPhone" inputmode="tel" placeholder="98XXXXXXXX"></label><label>GSTIN<input id="shopGstin" placeholder="07ABCDE1234F1Z5"></label></div>
+  <label>Address<textarea id="shopAddr" rows="2" placeholder="Shop address, city, PIN"></textarea></label>
+  <label>UPI ID (QR ke liye)<input id="upiId" placeholder="yourname@okhdfcbank"></label>
+  <h3>👤 Customer</h3>
+  <div class="row"><label>Name<input id="custName" placeholder="Customer name"></label><label>Phone<input id="custPhone" inputmode="tel" placeholder="98XXXXXXXX"></label></div>
+  <label>Address<textarea id="custAddr" rows="2"></textarea></label>
+  <div class="row"><label>Bill No.<input id="billNo"></label><label>Date<input id="billDate" type="date"></label></div>
+  <label>Tax type<select id="taxType"><option value="intra">Same state — CGST + SGST</option><option value="inter">Other state — IGST</option><option value="none">No GST</option></select></label>
+  <h3>🧾 Items</h3>
+  <div id="items"></div>
+  <button id="addItem" class="ghost wide">+ Add item</button>
+  <div class="row"><label>Discount ₹<input id="discount" type="number" min="0" value="0"></label><label>Paid ₹<input id="paid" type="number" min="0" value="0"></label></div>
+  <label>Notes<textarea id="notes" rows="2" placeholder="e.g. Goods once sold will not be taken back."></textarea></label>
+  <div class="actions">
+    <button id="pdfBtn" class="primary">⬇ Download PDF</button>
+    <button id="waBtn" class="wa">WhatsApp Share</button>
+    <button id="newBtn" class="ghost">New Bill</button>
+  </div>
+  <p class="hint">Draft auto-save hota hai is device par. PDF ke liye print screen mein “Save as PDF” choose karo.</p>
+</section>
+<section class="panel preview-panel"><h3 class="no-print">👁 Live Preview</h3><div id="bill"></div></section>
+</div>
+</main>
+<footer><p><strong>MonkBills</strong> — Made by <strong>RiTik Jha</strong> · Digital Monk</p><p class="muted">THINK BEYOND. BUILD WITHOUT LIMITS.</p></footer>
+<template id="itemTpl"><div class="item">
+  <input class="i-name" placeholder="Item name">
+  <input class="i-qty" type="number" min="0" step="any" value="1" aria-label="Qty">
+  <input class="i-rate" type="number" min="0" step="any" placeholder="Rate ₹" aria-label="Rate">
+  <select class="i-gst" aria-label="GST %"><option>0</option><option>5</option><option selected>18</option><option>12</option><option>28</option></select>
+  <button class="i-del" title="Remove">✕</button>
+</div></template>
+</body></html>

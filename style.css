@@ -1,0 +1,32 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#05040A;color:#F5F3FF}
+#rain{position:fixed;inset:0;opacity:.16;pointer-events:none;z-index:0}
+.top,main,footer{position:relative;z-index:1}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid #6D28D955;background:#090813cc;backdrop-filter:blur(8px);position:sticky;top:0}
+.brand{display:flex;gap:12px;align-items:center}.brand img{width:44px;height:44px}.brand h1{margin:0;font-size:26px}.brand h1 span{color:#00E5FF}.brand p{margin:0;color:#C8D0E0;font-size:13px}
+.ghost{background:transparent;border:1px solid #00E5FF;color:#00E5FF;padding:9px 14px;border-radius:10px;cursor:pointer;text-decoration:none;font-size:14px}
+.ghost:hover{background:#00E5FF22}.wide{width:100%}
+main{max-width:1200px;margin:auto;padding:20px}
+.hero{text-align:center;padding:26px 10px}.hero h2{font-size:clamp(30px,6vw,52px);margin:0}.hero em{color:#FF2BD6;font-style:normal}.hero p{color:#C8D0E0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:#100D1C;border:1px solid #6D28D966;border-radius:16px;padding:18px;box-shadow:0 0 30px #6D28D933}
+.panel h3{color:#00E5FF;margin:16px 0 8px}.panel h3:first-child{margin-top:0}
+label{display:block;font-size:13px;color:#C8D0E0;margin:8px 0}input,textarea,select{width:100%;margin-top:4px;padding:10px;border-radius:9px;border:1px solid #6D28D9;background:#05040A;color:#fff;font-size:15px}
+input:focus,textarea:focus,select:focus{outline:2px solid #00E5FF}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{display:grid;grid-template-columns:2fr .6fr .9fr .7fr 34px;gap:6px;margin:6px 0}.item input,.item select{margin:0;padding:8px}
+.i-del{background:#FF2BD622;border:1px solid #FF2BD6;color:#FF2BD6;border-radius:8px;cursor:pointer}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.primary{background:linear-gradient(90deg,#6D28D9,#FF2BD6);color:#fff;border:0;padding:13px 20px;border-radius:11px;font-weight:700;cursor:pointer;font-size:15px}
+.wa{background:#25D366;color:#04240f;border:0;padding:13px 18px;border-radius:11px;font-weight:700;cursor:pointer}
+.hint,.muted{color:#8491A5;font-size:13px}
+footer{text-align:center;padding:28px;color:#C8D0E0}
+/* Bill preview: clean professional, based on Sparksuite invoice-box (MIT) */
+.invoice-box{background:#fff;color:#222;max-width:800px;margin:auto;padding:28px;border:1px solid #eee;box-shadow:0 0 18px rgba(0,229,255,.25);font-size:14px;line-height:1.5;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;border-radius:6px}
+.invoice-box table{width:100%;border-collapse:collapse}.invoice-box td{padding:5px;vertical-align:top}
+.invoice-box .shop{font-size:24px;font-weight:800;color:#111}.invoice-box .right{text-align:right}
+.invoice-box tr.heading td{background:#f1f1f4;border-bottom:1px solid #ddd;font-weight:700}
+.invoice-box tr.item td{border-bottom:1px solid #eee}
+.invoice-box .totals td{border-top:2px solid #eee;font-weight:700}
+.invoice-box .words{font-style:italic;color:#444}.invoice-box .qr{text-align:center}
+.invoice-box .qr img,.invoice-box .qr canvas{width:130px;height:130px}
+@media print{body{background:#fff}#rain,.top,.hero,.form-panel,footer,.no-print{display:none!important}main{padding:0}.grid{display:block}.panel{border:0;box-shadow:none;background:#fff;padding:0}.invoice-box{box-shadow:none;border:0;max-width:none}}
