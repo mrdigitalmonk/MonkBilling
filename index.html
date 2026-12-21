@@ -1,54 +1,198 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MonkBills — GST Invoice Generator | By RiTik Jha</title>
-<meta name="description" content="MonkBills by RiTik Jha — free GST invoice & bill generator for Indian shops. UPI QR, PDF download, WhatsApp share. Works offline.">
-<meta name="theme-color" content="#05040A">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<meta name="description" content="MonkBills by RiTik Jha — free GST invoice & bill generator for Indian shops. UPI QR, PDF, WhatsApp. 100% safe, your data is saved in your device only.">
+<meta name="theme-color" content="#070313">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/monk.webp" type="image/webp">
+<link rel="stylesheet" href="style.css?v=8">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-<script src="app.js" defer></script>
+<script src="app.js?v=8" defer></script>
 </head><body>
 <canvas id="rain" aria-hidden="true"></canvas>
 <header class="top">
-  <div class="brand"><img src="assets/icon.svg" alt=""><div><h1>Monk<span>Bills</span></h1><p>By RiTik Jha · Digital Monk</p></div></div>
-  <div class="top-actions"><button id="installBtn" class="ghost" hidden>⬇ Install App</button><a class="ghost" href="https://digital-monk-six.vercel.app" target="_blank" rel="noopener">Digital Monk ↗</a></div>
-</header>
-<main>
-<section class="hero"><h2>Bill banao. <em>Seconds mein.</em></h2><p>GST invoice · UPI QR · PDF · WhatsApp — bilkul free, offline bhi chalta hai. Data tumhare phone mein hi rehta hai.</p></section>
-<div class="grid">
-<section class="panel form-panel">
-  <h3>🏪 Shop Details</h3>
-  <label>Shop name<input id="shopName" placeholder="e.g. Sharma General Store"></label>
-  <div class="row"><label>Phone<input id="shopPhone" inputmode="tel" placeholder="98XXXXXXXX"></label><label>GSTIN<input id="shopGstin" placeholder="07ABCDE1234F1Z5"></label></div>
-  <label>Address<textarea id="shopAddr" rows="2" placeholder="Shop address, city, PIN"></textarea></label>
-  <label>UPI ID (QR ke liye)<input id="upiId" placeholder="yourname@okhdfcbank"></label>
-  <h3>👤 Customer</h3>
-  <div class="row"><label>Name<input id="custName" placeholder="Customer name"></label><label>Phone<input id="custPhone" inputmode="tel" placeholder="98XXXXXXXX"></label></div>
-  <label>Address<textarea id="custAddr" rows="2"></textarea></label>
-  <div class="row"><label>Bill No.<input id="billNo"></label><label>Date<input id="billDate" type="date"></label></div>
-  <label>Tax type<select id="taxType"><option value="intra">Same state — CGST + SGST</option><option value="inter">Other state — IGST</option><option value="none">No GST</option></select></label>
-  <h3>🧾 Items</h3>
-  <div id="items"></div>
-  <button id="addItem" class="ghost wide">+ Add item</button>
-  <div class="row"><label>Discount ₹<input id="discount" type="number" min="0" value="0"></label><label>Paid ₹<input id="paid" type="number" min="0" value="0"></label></div>
-  <label>Notes<textarea id="notes" rows="2" placeholder="e.g. Goods once sold will not be taken back."></textarea></label>
-  <div class="actions">
-    <button id="pdfBtn" class="primary">⬇ Download PDF</button>
-    <button id="waBtn" class="wa">WhatsApp Share</button>
-    <button id="newBtn" class="ghost">New Bill</button>
+  <div class="brand"><img class="brand-monk" src="assets/monk.webp" alt="Digital Monk">
+    <div><h1>Monk<span>Bills</span></h1><p>By RiTik Jha · Digital Monk</p></div></div>
+  <div class="top-actions" id="authActions">
+    <button class="btn ghost" id="openSignin">Sign In</button>
+    <button class="btn gold" id="openSignup">Sign Up</button>
   </div>
-  <p class="hint">Draft auto-save hota hai is device par. PDF ke liye print screen mein “Save as PDF” choose karo.</p>
+  <div class="top-actions" id="userActions" hidden>
+    <span class="user-chip" id="userChip"></span>
+    <button class="btn ghost" id="logoutBtn">Logout</button>
+  </div>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-page="billing" class="active">🧾 Billing</button>
+  <button data-page="profile">👤 My Profile</button>
+  <button data-page="bills">🔎 Search Bills</button>
+  <button data-page="plans">👑 Plans</button>
+  <button data-page="contact">📞 Contact / Report</button>
+</nav>
+<main>
+<!-- ============ BILLING ============ -->
+<section class="page active" id="page-billing">
+  <div class="hero">
+    <div class="monk-wrap"><div class="monk-ring"></div><div class="monk-ring r2"></div><div class="monk-ring r3"></div>
+      <img class="hero-monk" src="assets/monk.webp" alt="Digital Monk"></div>
+    <h2>Create bills. <em>In seconds.</em></h2>
+    <p>GST invoice · UPI QR · PDF · WhatsApp — completely free, works offline.<br>
+    <strong class="safe">100% safe — your data is saved in your device only.</strong></p>
+    <div class="clock" id="liveClock">—</div>
+  </div>
+  <div class="grid">
+    <section class="panel">
+      <h3>🏪 Shop</h3>
+      <label>Choose shop<select id="shopSelect"></select></label>
+      <div id="tempShop">
+        <label>Shop name<input id="tShopName" placeholder="e.g. Sharma General Store"></label>
+        <div class="row"><label>Phone<input id="tShopPhone" inputmode="tel" placeholder="98XXXXXXXX"></label>
+        <label>GSTIN<input id="tShopGstin" placeholder="07ABCDE1234F1Z5"></label></div>
+        <label>Address<textarea id="tShopAddr" rows="2" placeholder="Shop address, city, PIN"></textarea></label>
+        <label>UPI ID (for QR)<input id="tUpiId" placeholder="yourname@okhdfcbank"></label>
+        <p class="hint" id="tempHint">Tip: Sign up and save your shop in My Profile once — then billing only needs customer details.</p>
+      </div>
+      <h3>👤 Customer</h3>
+      <div class="row"><label>Name<input id="custName" placeholder="Customer name"></label>
+      <label>Phone<input id="custPhone" inputmode="tel" placeholder="98XXXXXXXX"></label></div>
+      <label>Address<textarea id="custAddr" rows="2" placeholder="Customer address (optional)"></textarea></label>
+      <div class="row"><label>Bill No. (auto)<input id="billNo" readonly></label>
+      <label>Date &amp; time (auto)<input id="billDateTime" readonly></label></div>
+      <label>Tax type<select id="taxType">
+        <option value="intra">Same state — CGST + SGST</option>
+        <option value="inter">Other state — IGST</option>
+        <option value="none">No GST</option></select></label>
+      <h3>🧾 Items</h3>
+      <div id="items"></div>
+      <button id="addItem" class="btn ghost wide">+ Add item</button>
+      <div class="row"><label>Discount ₹<input id="discount" type="number" min="0" value="0"></label>
+      <label>Paid ₹<input id="paid" type="number" min="0" value="0"></label></div>
+      <label>Notes<textarea id="notes" rows="2" placeholder="e.g. Goods once sold will not be taken back."></textarea></label>
+      <div class="actions">
+        <button id="saveBtn" class="btn gold">💾 Save Bill &amp; Next</button>
+        <button id="pdfBtn" class="btn primary">⬇ Download PDF</button>
+        <button id="waBtn" class="btn wa">WhatsApp Share</button>
+        <button id="newBtn" class="btn ghost">New Bill</button>
+      </div>
+      <p class="hint" id="billMsg">Bill number changes automatically for every bill. Date &amp; time are fetched automatically.</p>
+    </section>
+    <section class="panel preview-panel"><h3 class="no-print">👁 Live Preview</h3><div id="bill"></div></section>
+  </div>
 </section>
-<section class="panel preview-panel"><h3 class="no-print">👁 Live Preview</h3><div id="bill"></div></section>
-</div>
+
+<!-- ============ PROFILE ============ -->
+<section class="page" id="page-profile">
+  <div class="page-head"><h2>My <em>Profile</em></h2>
+  <p>Save your shop details once. After that, billing only needs customer details. Free plan: up to <strong>2 shops</strong>.</p></div>
+  <div class="panel" id="profileGate">
+    <h3>🔐 Sign in required</h3>
+    <p>Please sign in or create a free account to save your shops. 100% safe — your data is saved in your device only.</p>
+    <div class="actions"><button class="btn gold" data-auth="signup">Create free account</button>
+    <button class="btn ghost" data-auth="signin">Sign In</button></div>
+  </div>
+  <div id="profileBody" hidden>
+    <div class="panel"><h3>🏪 My Shops <span class="plan-tag" id="shopCount"></span></h3>
+      <div id="shopList"></div></div>
+    <div class="panel"><h3 id="shopFormTitle">➕ Add Shop</h3>
+      <label>Shop name<input id="sName" placeholder="e.g. Sharma General Store"></label>
+      <div class="row"><label>Phone<input id="sPhone" inputmode="tel" placeholder="98XXXXXXXX"></label>
+      <label>GSTIN<input id="sGstin" placeholder="07ABCDE1234F1Z5"></label></div>
+      <label>Address<textarea id="sAddr" rows="2" placeholder="Shop address, city, PIN"></textarea></label>
+      <div class="row"><label>UPI ID (for QR)<input id="sUpi" placeholder="yourname@okhdfcbank"></label>
+      <label>Bill prefix<input id="sPrefix" placeholder="e.g. SGS" maxlength="6"></label></div>
+      <p class="hint">Bill numbers are made per shop, like <strong>SGS-1001, SGS-1002…</strong> and change automatically.</p>
+      <div class="actions"><button id="saveShopBtn" class="btn gold">Save Shop</button>
+      <button id="cancelShopBtn" class="btn ghost" hidden>Cancel edit</button></div>
+      <p class="hint" id="shopMsg"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SEARCH BILLS ============ -->
+<section class="page" id="page-bills">
+  <div class="page-head"><h2>Search <em>Old Bills</em></h2>
+  <p>Free plan keeps up to <strong>100 saved bills</strong>. Search by bill number, customer name or phone.</p></div>
+  <div class="panel">
+    <label>Search<input id="billSearch" placeholder="e.g. SGS-1001 or customer name"></label>
+    <p class="hint" id="historyMsg"></p>
+    <div id="billHistory"></div>
+  </div>
+</section>
+
+<!-- ============ PLANS ============ -->
+<section class="page" id="page-plans">
+  <div class="page-head"><h2>Plans &amp; <em>Customised Bills</em></h2>
+  <p>Start free. When your shop needs its own identity, get a paid customised bill plan made according to your needs.</p></div>
+  <div class="plan-grid">
+    <div class="plan-card"><h4>Free</h4><p class="price">₹0</p>
+      <ul><li>Up to 2 shops</li><li>100 bills saved</li><li>Auto bill number per shop</li><li>GST invoice + UPI QR</li><li>PDF &amp; WhatsApp share</li><li>Search old bills</li></ul>
+      <button class="btn ghost wide" data-goto="billing">Start free</button></div>
+    <div class="plan-card hot"><div class="hot-tag">CUSTOMISED</div><h4>Paid / Customised</h4><p class="price">On request</p>
+      <ul><li>Your logo &amp; shop colours on bill</li><li>Custom bill design, only for your shop</li><li>More than 2 shops</li><li>Unlimited bills</li><li>Priority support</li></ul>
+      <button class="btn gold wide" data-goto="contact">Contact Now</button></div>
+  </div>
+  <div class="panel"><h3>📞 Contact Now</h3>
+    <p class="hint">Fill this form and we will call you back <strong>within 24 hours</strong>.</p>
+    <div class="row"><label>Your name<input id="pName" placeholder="Full name"></label>
+    <label>Mobile number<input id="pPhone" inputmode="tel" placeholder="98XXXXXXXX"></label></div>
+    <label>What do you need?<textarea id="pMsg" rows="3" placeholder="e.g. Custom bill design with my shop logo"></textarea></label>
+    <div class="actions"><button id="planContactBtn" class="btn gold">Contact Now — 24 hour callback</button></div>
+    <p class="hint" id="planMsg"></p>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="page" id="page-contact">
+  <div class="page-head"><h2>Contact / <em>Report Issue</em></h2>
+  <p>Question, custom plan, or something not working? Tell us — we will call you back <strong>within 24 hours</strong>.</p></div>
+  <div class="panel">
+    <label>Type<select id="cType">
+      <option>Customised / paid plan</option><option>Report an issue</option>
+      <option>Question</option><option>Suggestion</option></select></label>
+    <div class="row"><label>Your name<input id="cName" placeholder="Full name"></label>
+    <label>Mobile number<input id="cPhone" inputmode="tel" placeholder="98XXXXXXXX"></label></div>
+    <label>Message<textarea id="cMsg" rows="4" placeholder="Write your message…"></textarea></label>
+    <div class="actions"><button id="contactBtn" class="btn gold">Send — 24 hour callback</button></div>
+    <p class="hint" id="contactMsg"></p>
+  </div>
+</section>
 </main>
-<footer><p><strong>MonkBills</strong> — Made by <strong>RiTik Jha</strong> · Digital Monk</p><p class="muted">THINK BEYOND. BUILD WITHOUT LIMITS.</p></footer>
+<footer><img class="foot-monk" src="assets/monk.webp" alt="">
+<p><strong>MonkBills</strong> — Made by <strong>RiTik Jha</strong> · Digital Monk</p>
+<p class="muted">100% safe — your data is saved in your device only.</p>
+<p class="muted">THINK BEYOND. BUILD WITHOUT LIMITS.</p></footer>
+
+<!-- ============ AUTH MODAL ============ -->
+<div class="modal-back" id="authModal" hidden>
+  <div class="modal">
+    <button class="modal-x" id="authClose" aria-label="Close">✕</button>
+    <img class="modal-monk" src="assets/monk.webp" alt="">
+    <h3 id="authTitle">Sign In</h3>
+    <p class="hint center">100% safe — your account &amp; data are saved in your device only.</p>
+    <div id="authForm">
+      <label>Full name<input id="aName" placeholder="Your name" autocomplete="name"></label>
+      <label>Email<input id="aEmail" type="email" placeholder="you@example.com" autocomplete="email"></label>
+      <label>Password<input id="aPass" type="password" placeholder="••••••••" autocomplete="current-password"></label>
+      <button class="btn gold wide" id="authSubmit">Sign In</button>
+      <p class="hint center" id="authSwitch"></p>
+    </div>
+    <div id="otpForm" hidden>
+      <p class="hint center">We sent a 6-digit OTP to <strong id="otpEmail"></strong>.<br>
+      Check your inbox (and spam). First time, the email service may ask you to activate — open that mail once, then tap Resend OTP.</p>
+      <label>Enter OTP<input id="otpCode" inputmode="numeric" maxlength="6" placeholder="6-digit OTP"></label>
+      <button class="btn gold wide" id="otpVerify">Verify OTP &amp; Create Account</button>
+      <div class="actions center"><button class="btn ghost" id="otpResend">Resend OTP</button></div>
+      <p class="hint center" id="otpFallback" hidden>Email could not be delivered from this device.
+      <button class="linklike" id="otpSkip">Create account without email verification</button></p>
+    </div>
+    <p class="hint center" id="authMsg"></p>
+  </div>
+</div>
 <template id="itemTpl"><div class="item">
   <input class="i-name" placeholder="Item name">
   <input class="i-qty" type="number" min="0" step="any" value="1" aria-label="Qty">
   <input class="i-rate" type="number" min="0" step="any" placeholder="Rate ₹" aria-label="Rate">
-  <select class="i-gst" aria-label="GST %"><option>0</option><option>5</option><option selected>18</option><option>12</option><option>28</option></select>
+  <select class="i-gst" aria-label="GST %"><option>0</option><option>5</option><option>12</option><option selected>18</option><option>28</option></select>
   <button class="i-del" title="Remove">✕</button>
 </div></template>
 </body></html>
